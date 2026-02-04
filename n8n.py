@@ -14,6 +14,10 @@ Requirements:
     - docker-compose.yml must be present in script directory
 """
 
+# =============================================================================
+# Imports
+# =============================================================================
+
 import json
 import subprocess
 import sys
@@ -23,12 +27,21 @@ import urllib.error
 from pathlib import Path
 from typing import Final
 
+# =============================================================================
+# Configuration
+# =============================================================================
+
 DIR: Final[Path] = Path(__file__).parent
 CONTAINER: Final[str] = "n8n-automations"
 WEBHOOK: Final[str] = "http://localhost:5678/webhook/claude-notify"
 
+# =============================================================================
+# Helper Functions
+# =============================================================================
+
 
 def docker_ready() -> bool:
+    """Check if Docker daemon is accessible and responding."""
     try:
         subprocess.run(["docker", "info"], capture_output=True, timeout=10)
         return True
@@ -37,6 +50,7 @@ def docker_ready() -> bool:
 
 
 def container_running() -> bool:
+    """Check if n8n container is currently running."""
     try:
         r = subprocess.run(
             ["docker", "ps", "-q", "-f", f"name={CONTAINER}"],
@@ -46,8 +60,13 @@ def container_running() -> bool:
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError):
         return False
 
+# =============================================================================
+# Command Functions
+# =============================================================================
+
 
 def cmd_start() -> bool:
+    """Start n8n container via docker-compose."""
     if not docker_ready():
         print("Docker is not running!")
         return False
@@ -64,11 +83,13 @@ def cmd_start() -> bool:
 
 
 def cmd_stop() -> None:
+    """Stop n8n container and clean up."""
     subprocess.run(["docker-compose", "down"], cwd=DIR)
     print("Stopped.")
 
 
 def cmd_status() -> None:
+    """Display Docker and n8n container status."""
     if not docker_ready():
         print("Docker: NOT RUNNING")
         return
@@ -80,6 +101,7 @@ def cmd_status() -> None:
 
 
 def cmd_notify(message: str) -> bool:
+    """Send notification message to n8n webhook."""
     try:
         data = json.dumps({"message": message}).encode("utf-8")
         req = urllib.request.Request(WEBHOOK, data=data, headers={"Content-Type": "application/json; charset=utf-8"})
@@ -99,7 +121,7 @@ def cmd_notify(message: str) -> bool:
 
 
 def cmd_boot() -> bool:
-    """Wait for Docker and start n8n (for Windows startup)."""
+    """Wait for Docker daemon to be ready, then start n8n."""
     print("Waiting for Docker...", end="", flush=True)
     for _ in range(120):
         if docker_ready():
@@ -111,8 +133,13 @@ def cmd_boot() -> bool:
     print(" Timeout!")
     return False
 
+# =============================================================================
+# Main Entry Point
+# =============================================================================
+
 
 def main() -> None:
+    """Parse command-line arguments and dispatch to appropriate command."""
     try:
         if len(sys.argv) < 2:
             print("Usage: python n8n.py <command> [args]")
