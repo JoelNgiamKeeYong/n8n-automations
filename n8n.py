@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""n8n Automations - Control script for n8n workflows."""
+
+import json
+import subprocess
+import sys
+import time
+import urllib.request
+import urllib.error
+from pathlib import Path
+from typing import Final
+
+DIR: Final[Path] = Path(__file__).parent
+CONTAINER: Final[str] = "n8n-automations"
+WEBHOOK: Final[str] = "http://localhost:5678/webhook/claude-notify"
+
+
+def docker_ready() -> bool:
+    try:
+        subprocess.run(["docker", "info"], capture_output=True, timeout=10)
+        return True
+    except:
+        return False
+
+
+def container_running() -> bool:
+    try:
+        r = subprocess.run(
+            ["docker", "ps", "-q", "-f", f"name={CONTAINER}"],
+            capture_output=True, text=True, timeout=10
+        )
+        return bool(r.stdout.strip())
+    except:
+        return False
+
+
+def cmd_start():
+    if not docker_ready():
+        print("Docker is not running!")
+        return False
+    if container_running():
+        print("n8n already running at http://localhost:5678")
+        return True
+    print("Starting n8n...")
+    r = subprocess.run(["docker-compose", "up", "-d"], cwd=DIR, capture_output=True, text=True)
+    if r.returncode == 0:
+        print("Started at http://localhost:5678")
+        return True
+    print(f"Failed: {r.stderr}")
+    return False
+
+
+def cmd_stop() -> None:
+    subprocess.run(["docker-compose", "down"], cwd=DIR)
+    print("Stopped.")
+
+
+def cmd_status() -> None:
+    if not docker_ready():
+        print("Docker: NOT RUNNING")
+        return
+    print("Docker: Running")
+    if container_running():
+        print("n8n: Running at http://localhost:5678")
+    else:
+        print("n8n: Not running")
+
+
+def cmd_notify(message: str) -> bool:
+    try:
+        data = json.dumps({"message": message}).encode("utf-8")
+        req = urllib.request.Request(WEBHOOK, data=data, headers={"Content-Type": "application/json; charset=utf-8"})
+        urllib.request.urlopen(req, timeout=30)
+        preview = message[:50].encode("ascii", "replace").decode()
+        print(f"Sent: {preview}{'...' if len(message) > 50 else ''}")
+        return True
+    except urllib.error.URLError:
+        print("Error: n8n not running?", file=sys.stderr)
+        return False
+    except Exception as e:
+        print(f"Error: {e}", file=sys.stderr)
+        return False
+
+
+def cmd_boot():
+    """Wait for Docker and start n8n (for Windows startup)."""
+    print("Waiting for Docker...", end="", flush=True)
+    for _ in range(120):
+        if docker_ready():
+            print(" Ready!")
+            time.sleep(2)
+            return cmd_start()
+        print(".", end="", flush=True)
+        time.sleep(1)
+    print(" Timeout!")
+    return False
+
+
+def main() -> None:
+    if len(sys.argv) < 2:
+        print("Usage: python n8n.py <command> [args]")
+        print("Commands: start, stop, status, notify <msg>, boot")
+        sys.exit(1)
+
+    cmd = sys.argv[1].lower()
+
+    if cmd == "start":
+        sys.exit(0 if cmd_start() else 1)
+    elif cmd == "stop":
+        cmd_stop()
+    elif cmd == "status":
+        cmd_status()
+    elif cmd == "notify":
+        if len(sys.argv) < 3:
+            print("Usage: python n8n.py notify <message>")
+            sys.exit(1)
+        msg = " ".join(sys.argv[2:])
+        sys.exit(0 if cmd_notify(msg) else 1)
+    elif cmd == "boot":
+        sys.exit(0 if cmd_boot() else 1)
+    elif cmd == "test":
+        sys.exit(0 if cmd_notify("Test notification - it works!") else 1)
+    else:
+        print(f"Unknown command: {cmd}")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
