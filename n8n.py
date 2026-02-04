@@ -35,6 +35,13 @@ DIR: Final[Path] = Path(__file__).parent
 CONTAINER: Final[str] = "n8n-automations"
 WEBHOOK: Final[str] = "http://localhost:5678/webhook/claude-notify"
 
+# Timeout constants (in seconds)
+DOCKER_TIMEOUT: Final[int] = 10      # Docker command timeout
+WEBHOOK_TIMEOUT: Final[int] = 30     # Webhook POST timeout
+BOOT_TIMEOUT: Final[int] = 120       # Docker boot wait time
+BOOT_CHECK_INTERVAL: Final[int] = 1  # Seconds between boot checks
+BOOT_READY_DELAY: Final[int] = 2     # Wait after Docker ready before starting
+
 # =============================================================================
 # Helper Functions
 # =============================================================================
@@ -43,7 +50,7 @@ WEBHOOK: Final[str] = "http://localhost:5678/webhook/claude-notify"
 def docker_ready() -> bool:
     """Check if Docker daemon is accessible and responding."""
     try:
-        subprocess.run(["docker", "info"], capture_output=True, timeout=10)
+        subprocess.run(["docker", "info"], capture_output=True, timeout=DOCKER_TIMEOUT)
         return True
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError):
         return False
@@ -54,7 +61,7 @@ def container_running() -> bool:
     try:
         r = subprocess.run(
             ["docker", "ps", "-q", "-f", f"name={CONTAINER}"],
-            capture_output=True, text=True, timeout=10
+            capture_output=True, text=True, timeout=DOCKER_TIMEOUT
         )
         return bool(r.stdout.strip())
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError):
@@ -105,7 +112,7 @@ def cmd_notify(message: str) -> bool:
     try:
         data = json.dumps({"message": message}).encode("utf-8")
         req = Request(WEBHOOK, data=data, headers={"Content-Type": "application/json; charset=utf-8"})
-        urlopen(req, timeout=30)
+        urlopen(req, timeout=WEBHOOK_TIMEOUT)
         preview = message[:50].encode("ascii", "replace").decode()
         print(f"Sent: {preview}{'...' if len(message) > 50 else ''}")
         return True
@@ -123,13 +130,13 @@ def cmd_notify(message: str) -> bool:
 def cmd_boot() -> bool:
     """Wait for Docker daemon to be ready, then start n8n."""
     print("Waiting for Docker...", end="", flush=True)
-    for _ in range(120):
+    for _ in range(BOOT_TIMEOUT):
         if docker_ready():
             print(" Ready!")
-            time.sleep(2)
+            time.sleep(BOOT_READY_DELAY)
             return cmd_start()
         print(".", end="", flush=True)
-        time.sleep(1)
+        time.sleep(BOOT_CHECK_INTERVAL)
     print(" Timeout!")
     return False
 
