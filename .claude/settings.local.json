@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "WebFetch(domain:typing.python.org)",
+      "WebFetch(domain:cli-guide.readthedocs.io)",
+      "WebFetch(domain:peps.python.org)",
+      "WebFetch(domain:python.plainenglish.io)",
+      "WebFetch(domain:julienharbulot.com)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:realpython.com)",
+      "WebFetch(domain:gist.github.com)",
+      "Bash(git check-ignore:*)",
+      "Bash(ls:*)",
+      "Bash(git rm:*)",
+      "Bash(git remote add:*)",
+      "Bash(git push:*)"
+    ]
+  }
+}

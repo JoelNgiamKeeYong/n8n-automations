@@ -1,0 +1,77 @@
+{
+  "name": "Claude Code Notifier",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "claude-notify",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [250, 300],
+      "webhookId": "claude-notify"
+    },
+    {
+      "parameters": {
+        "jsCode": "const message = $input.first().json.body.message || '';\nconst msgLower = message.toLowerCase();\n\nlet category = 'info';\nlet emoji = '🤖';\nlet title = 'Update';\nlet priority = 'low';\n\n// Check for completion indicators\nconst donePatterns = ['done', 'completed', 'finished', 'created', 'updated', 'fixed', 'added', 'removed', 'implemented', 'all tasks complete'];\nconst inputPatterns = ['what', 'which', 'how would you', 'do you want', 'should i', 'choose', 'select', 'prefer', 'input needed', 'please provide', 'let me know', 'waiting for', '?'];\nconst permissionPatterns = ['permission', 'allow', 'approve', 'confirm', 'authorize', 'grant access', 'requires access', 'need access'];\nconst blockedPatterns = ['error', 'failed', 'cannot', 'unable', 'blocked', 'stuck', 'issue', 'problem', 'exception', 'timeout', 'rejected'];\n\n// Determine category (priority order: blocked > permission > input > done > info)\nif (blockedPatterns.some(p => msgLower.includes(p))) {\n  category = 'blocked';\n  emoji = '🚨';\n  title = 'Action Required - Error';\n  priority = 'high';\n} else if (permissionPatterns.some(p => msgLower.includes(p))) {\n  category = 'permission';\n  emoji = '🔐';\n  title = 'Permission Needed';\n  priority = 'high';\n} else if (inputPatterns.some(p => msgLower.includes(p))) {\n  category = 'input';\n  emoji = '💬';\n  title = 'Input Needed';\n  priority = 'high';\n} else if (donePatterns.some(p => msgLower.includes(p))) {\n  category = 'done';\n  emoji = '✅';\n  title = 'Task Completed';\n  priority = 'low';\n}\n\n// Summarize long messages (keep first 200 chars if too long)\nlet summary = message;\nif (message.length > 300) {\n  summary = message.substring(0, 200) + '...';\n}\n\nreturn {\n  category,\n  emoji,\n  title,\n  priority,\n  summary,\n  originalMessage: message\n};"
+      },
+      "id": "categorize-message",
+      "name": "Categorize Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "chatId": "257660726",
+        "text": "={{ $json.emoji }} *{{ $json.title }}*\n\n{{ $json.summary }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "send-telegram",
+      "name": "Send Telegram Message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [650, 300],
+      "credentials": {
+        "telegramApi": {
+          "id": "telegram-creds",
+          "name": "Telegram Bot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Categorize Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Categorize Message": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
