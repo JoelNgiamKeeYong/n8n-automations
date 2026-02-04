@@ -1,5 +1,18 @@
 #!/usr/bin/env python3
-"""n8n Automations - Control script for n8n workflows."""
+"""n8n Automations - Control script for n8n workflows.
+
+Usage:
+    python n8n.py start         # Start n8n container
+    python n8n.py stop          # Stop n8n container
+    python n8n.py status        # Check Docker and n8n status
+    python n8n.py notify <msg>  # Send notification via webhook
+    python n8n.py boot          # Wait for Docker and start n8n
+    python n8n.py test          # Send test notification
+
+Requirements:
+    - Docker Desktop must be running (except for status command)
+    - docker-compose.yml must be present in script directory
+"""
 
 import json
 import subprocess
