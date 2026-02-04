@@ -34,7 +34,7 @@ def container_running() -> bool:
         return False
 
 
-def cmd_start():
+def cmd_start() -> bool:
     if not docker_ready():
         print("Docker is not running!")
         return False
@@ -85,7 +85,7 @@ def cmd_notify(message: str) -> bool:
         return False
 
 
-def cmd_boot():
+def cmd_boot() -> bool:
     """Wait for Docker and start n8n (for Windows startup)."""
     print("Waiting for Docker...", end="", flush=True)
     for _ in range(120):
