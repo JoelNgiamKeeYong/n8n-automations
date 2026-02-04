@@ -57,12 +57,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| EXCP-01 | Phase 1 | Pending |
-| EXCP-02 | Phase 1 | Pending |
-| EXCP-03 | Phase 1 | Pending |
-| TYPE-01 | Phase 1 | Pending |
-| TYPE-02 | Phase 1 | Pending |
-| TYPE-03 | Phase 1 | Pending |
+| EXCP-01 | Phase 1 | Complete |
+| EXCP-02 | Phase 1 | Complete |
+| EXCP-03 | Phase 1 | Complete |
+| TYPE-01 | Phase 1 | Complete |
+| TYPE-02 | Phase 1 | Complete |
+| TYPE-03 | Phase 1 | N/A (no unions needed) |
 | ORG-01 | Phase 2 | Pending |
 | ORG-02 | Phase 2 | Pending |
 | ORG-03 | Phase 2 | Pending |
