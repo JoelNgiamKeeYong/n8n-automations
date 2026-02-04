@@ -100,32 +100,36 @@ def cmd_boot():
 
 
 def main() -> None:
-    if len(sys.argv) < 2:
-        print("Usage: python n8n.py <command> [args]")
-        print("Commands: start, stop, status, notify <msg>, boot")
-        sys.exit(1)
-
-    cmd = sys.argv[1].lower()
-
-    if cmd == "start":
-        sys.exit(0 if cmd_start() else 1)
-    elif cmd == "stop":
-        cmd_stop()
-    elif cmd == "status":
-        cmd_status()
-    elif cmd == "notify":
-        if len(sys.argv) < 3:
-            print("Usage: python n8n.py notify <message>")
+    try:
+        if len(sys.argv) < 2:
+            print("Usage: python n8n.py <command> [args]")
+            print("Commands: start, stop, status, notify <msg>, boot")
             sys.exit(1)
-        msg = " ".join(sys.argv[2:])
-        sys.exit(0 if cmd_notify(msg) else 1)
-    elif cmd == "boot":
-        sys.exit(0 if cmd_boot() else 1)
-    elif cmd == "test":
-        sys.exit(0 if cmd_notify("Test notification - it works!") else 1)
-    else:
-        print(f"Unknown command: {cmd}")
-        sys.exit(1)
+
+        cmd = sys.argv[1].lower()
+
+        if cmd == "start":
+            sys.exit(0 if cmd_start() else 1)
+        elif cmd == "stop":
+            cmd_stop()
+        elif cmd == "status":
+            cmd_status()
+        elif cmd == "notify":
+            if len(sys.argv) < 3:
+                print("Usage: python n8n.py notify <message>")
+                sys.exit(1)
+            msg = " ".join(sys.argv[2:])
+            sys.exit(0 if cmd_notify(msg) else 1)
+        elif cmd == "boot":
+            sys.exit(0 if cmd_boot() else 1)
+        elif cmd == "test":
+            sys.exit(0 if cmd_notify("Test notification - it works!") else 1)
+        else:
+            print(f"Unknown command: {cmd}")
+            sys.exit(1)
+    except KeyboardInterrupt:
+        print("\nInterrupted.")
+        sys.exit(130)
 
 
 if __name__ == "__main__":
