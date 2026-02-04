@@ -63,12 +63,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TYPE-01 | Phase 1 | Complete |
 | TYPE-02 | Phase 1 | Complete |
 | TYPE-03 | Phase 1 | N/A (no unions needed) |
-| ORG-01 | Phase 2 | Pending |
-| ORG-02 | Phase 2 | Pending |
-| ORG-03 | Phase 2 | Pending |
-| ORG-04 | Phase 2 | Pending |
-| CLN-01 | Phase 3 | Pending |
-| CLN-02 | Phase 3 | Pending |
+| ORG-01 | Phase 2 | Complete |
+| ORG-02 | Phase 2 | Complete |
+| ORG-03 | Phase 2 | Complete |
+| ORG-04 | Phase 2 | Complete |
+| CLN-01 | Phase 3 | Complete |
+| CLN-02 | Phase 3 | Complete |
 
 **Coverage:**
 - v1 requirements: 12 total
