@@ -19,7 +19,7 @@ def docker_ready() -> bool:
     try:
         subprocess.run(["docker", "info"], capture_output=True, timeout=10)
         return True
-    except:
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError):
         return False
 
 
@@ -30,7 +30,7 @@ def container_running() -> bool:
             capture_output=True, text=True, timeout=10
         )
         return bool(r.stdout.strip())
-    except:
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError):
         return False
 
 
@@ -74,6 +74,9 @@ def cmd_notify(message: str) -> bool:
         preview = message[:50].encode("ascii", "replace").decode()
         print(f"Sent: {preview}{'...' if len(message) > 50 else ''}")
         return True
+    except urllib.error.HTTPError as e:
+        print(f"Error: HTTP {e.code}", file=sys.stderr)
+        return False
     except urllib.error.URLError:
         print("Error: n8n not running?", file=sys.stderr)
         return False
