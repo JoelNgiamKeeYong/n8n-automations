@@ -22,10 +22,10 @@ import json
 import subprocess
 import sys
 import time
-import urllib.request
-import urllib.error
 from pathlib import Path
 from typing import Final
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 # =============================================================================
 # Configuration
@@ -104,15 +104,15 @@ def cmd_notify(message: str) -> bool:
     """Send notification message to n8n webhook."""
     try:
         data = json.dumps({"message": message}).encode("utf-8")
-        req = urllib.request.Request(WEBHOOK, data=data, headers={"Content-Type": "application/json; charset=utf-8"})
-        urllib.request.urlopen(req, timeout=30)
+        req = Request(WEBHOOK, data=data, headers={"Content-Type": "application/json; charset=utf-8"})
+        urlopen(req, timeout=30)
         preview = message[:50].encode("ascii", "replace").decode()
         print(f"Sent: {preview}{'...' if len(message) > 50 else ''}")
         return True
-    except urllib.error.HTTPError as e:
+    except HTTPError as e:
         print(f"Error: HTTP {e.code}", file=sys.stderr)
         return False
-    except urllib.error.URLError:
+    except URLError:
         print("Error: n8n not running?", file=sys.stderr)
         return False
     except Exception as e:
